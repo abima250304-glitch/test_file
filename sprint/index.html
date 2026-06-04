@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAC Sprint 1 Board</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.controls input{
+    padding:8px;
+    width:100px;
+}
+
+.controls button{
+    padding:8px 15px;
+    border:none;
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.controls button:hover{
+    background:#0056b3;
+}
+
+.board{
+    display:grid;
+    gap:15px;
+}
+
+.column{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+}
+
+.column h3{
+    margin-bottom:10px;
+}
+
+.column button{
+    margin:5px 0;
+    padding:6px 12px;
+    border:none;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    border-radius:4px;
+}
+
+.column button:hover{
+    background:#1f7d35;
+}
+
+.order-input{
+    width:100%;
+    padding:8px;
+    margin-top:10px;
+}
+
+.card{
+    background:#eee;
+    padding:10px;
+    margin-top:10px;
+    border-radius:5px;
+}
+</style>
+</head>
+<body>
+
+<h1>SAC Sprint 1 Task Board</h1>
+
+<div class="controls">
+    <input type="number" id="columnCount" value="4" min="1">
+
+    <button onclick="setColumns()">
+        Set Columns
+    </button>
+
+    <button onclick="addColumn()">
+        Add Column
+    </button>
+
+    <button onclick="removeColumn()">
+        Remove Column
+    </button>
+</div>
+
+<div id="board" class="board"></div>
+
+<script>
+
+const board = document.getElementById("board");
+
+let columns = [
+    {title:"To Do", color:"#ffffff"},
+    {title:"In Progress", color:"#ffffff"},
+    {title:"Review", color:"#ffffff"},
+    {title:"Done", color:"#ffffff"}
+];
+
+function renderBoard(){
+
+    board.style.gridTemplateColumns =
+        `repeat(${columns.length},1fr)`;
+
+    board.innerHTML = "";
+
+    columns.forEach((col,index)=>{
+
+        const div = document.createElement("div");
+        div.className = "column";
+        div.style.backgroundColor = col.color;
+
+        div.innerHTML = `
+            <h3>${col.title}</h3>
+
+            <button onclick="editColumn(${index})">
+                Edit
+            </button>
+
+            <input
+                type="number"
+                class="order-input"
+                placeholder="Move Position"
+                onchange="moveColumn(${index},this.value)"
+            >
+
+            <div class="card">Sample Task</div>
+        `;
+
+        board.appendChild(div);
+    });
+}
+
+function addColumn(){
+
+    columns.push({
+        title:"New Column",
+        color:"#ffffff"
+    });
+
+    renderBoard();
+}
+
+function removeColumn(){
+
+    if(columns.length > 1){
+        columns.pop();
+        renderBoard();
+    }
+}
+
+function setColumns(){
+
+    let count =
+        parseInt(document.getElementById("columnCount").value);
+
+    if(count > columns.length){
+
+        while(columns.length < count){
+            columns.push({
+                title:"New Column",
+                color:"#ffffff"
+            });
+        }
+
+    }else{
+
+        columns = columns.slice(0,count);
+    }
+
+    renderBoard();
+}
+
+function editColumn(index){
+
+    let newTitle =
+        prompt("Enter New Title",columns[index].title);
+
+    let newColor =
+        prompt("Enter Color Name or Hex Value",
+        columns[index].color);
+
+    if(newTitle){
+        columns[index].title = newTitle;
+    }
+
+    if(newColor){
+        columns[index].color = newColor;
+    }
+
+    renderBoard();
+}
+
+function moveColumn(index,newPosition){
+
+    newPosition = parseInt(newPosition)-1;
+
+    if(
+        newPosition >= 0 &&
+        newPosition < columns.length
+    ){
+
+        const movedColumn =
+            columns.splice(index,1)[0];
+
+        columns.splice(newPosition,0,movedColumn);
+
+        renderBoard();
+    }
+}
+
+renderBoard();
+
+</script>
+
+</body>
+</html>
